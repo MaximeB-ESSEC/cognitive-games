@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mémoire de Travail — CognitivePro Assessment</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .game-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      gap: 18px;
+    }
+    .grid-area {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .hint-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .seq-indicator {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .seq-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--card-border);
+      transition: background 0.2s;
+    }
+    .seq-dot.dot-pending  { background: var(--card-border); }
+    .seq-dot.dot-correct  { background: var(--correct); }
+    .seq-dot.dot-wrong    { background: var(--wrong); }
+    .seq-dot.dot-active   { background: var(--accent); }
+  </style>
+</head>
+<body class="game-layout">
+
+<header class="site-header">
+  <div class="site-logo">Cognitive<span>Pro</span> Assessment</div>
+  <nav class="site-nav">
+    <a href="index.html">Tableau de bord</a>
+  </nav>
+</header>
+
+<!-- ── INTRO SCREEN ─────────────────────────────────────────── -->
+<div class="intro-screen" id="intro-screen">
+  <div>
+    <div style="font-size:0.8rem;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;">gridChallenge</div>
+    <h1 class="intro-title">Test de <span>Mémoire de Travail</span></h1>
+    <p class="intro-subtitle">Mémorisez et reproduisez des séquences visuelles de complexité croissante sur des grilles interactives.</p>
+  </div>
+
+  <div class="intro-info-grid">
+    <div class="intro-info-item">
+      <div class="intro-info-value">~12</div>
+      <div class="intro-info-label">Minutes</div>
+    </div>
+    <div class="intro-info-item">
+      <div class="intro-info-value">3</div>
+      <div class="intro-info-label">Phases</div>
+    </div>
+    <div class="intro-info-item">
+      <div class="intro-info-value">22</div>
+      <div class="intro-info-label">Rounds</div>
+    </div>
+  </div>
+
+  <div class="phase-list">
+    <div class="phase-list-item">
+      <div class="phase-list-num">1</div>
+      <div class="phase-list-text">
+        <strong>Grille 4×4 — 8 rounds</strong>
+        <span>Séquences de 4 à 6 cases — 3 minutes</span>
+      </div>
+    </div>
+    <div class="phase-list-item">
+      <div class="phase-list-num">2</div>
+      <div class="phase-list-text">
+        <strong>Grille 5×5 — 8 rounds</strong>
+        <span>Séquences de 5 à 8 cases — 4 minutes</span>
+      </div>
+    </div>
+    <div class="phase-list-item">
+      <div class="phase-list-num">3</div>
+      <div class="phase-list-text">
+        <strong>Double tâche — 6 rounds</strong>
+        <span>Séquences + calcul arithmétique simultané — 5 minutes</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:480px;text-align:left;background:var(--card-bg);border:1px solid var(--card-border);border-radius:var(--radius);padding:16px 20px;">
+    <div style="font-weight:700;margin-bottom:8px;color:var(--accent);">Instructions</div>
+    <ul style="color:var(--text-muted);font-size:0.9rem;line-height:1.8;padding-left:18px;">
+      <li>Des cases s'allument une par une — mémorisez l'ordre.</li>
+      <li>Cliquez les cases dans l'ordre exact d'apparition.</li>
+      <li>En Phase 3, résolvez aussi le calcul affiché en parallèle.</li>
+    </ul>
+  </div>
+
+  <button class="btn btn-primary btn-lg" id="start-btn">Commencer le test</button>
+</div>
+
+<!-- ── GAME SCREEN ───────────────────────────────────────────── -->
+<div class="game-screen" id="game-screen">
+
+  <!-- Top bar -->
+  <div class="top-bar">
+    <div class="top-bar-row">
+      <div>
+        <div class="timer-label">Temps restant</div>
+        <div class="phase-timer" id="phase-timer">0:00</div>
+      </div>
+      <div style="flex:1;padding:0 12px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">
+          <span id="phase-label">Phase 1</span>
+          <span id="round-label">Round 1 / 8</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill" style="width:100%;"></div>
+        </div>
+        <div style="margin-top:6px;">
+          <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:3px;">Progression globale</div>
+          <div class="progress-track" style="height:4px;">
+            <div class="progress-fill" id="round-progress-fill" style="width:0%;background:var(--correct);"></div>
+          </div>
+        </div>
+      </div>
+      <div style="text-align:right;">
+        <div class="timer-label">Score</div>
+        <div class="score-display" id="score-display">0</div>
+      </div>
+    </div>
+    <div class="status-msg status-info" id="status-msg">Préparez-vous...</div>
+  </div>
+
+  <!-- Phase description -->
+  <div style="font-size:0.85rem;color:var(--text-muted);text-align:center;" id="phase-desc"></div>
+
+  <!-- Grid area -->
+  <div class="grid-area">
+    <div class="seq-indicator" id="seq-indicator"></div>
+    <div id="grid"></div>
+  </div>
+
+  <!-- Arithmetic section (phase 3) -->
+  <div class="arithmetic-section" id="arithmetic-section">
+    <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Calcul mental</div>
+    <div class="arithmetic-question" id="arithmetic-question"></div>
+    <div class="arithmetic-row">
+      <input type="number" class="arithmetic-input" id="arithmetic-input" placeholder="?" autocomplete="off">
+      <button class="btn btn-secondary btn-sm" id="submit-arithmetic">OK</button>
+    </div>
+    <div class="arithmetic-feedback" id="arithmetic-feedback"></div>
+  </div>
+
+</div>
+
+<!-- ── PHASE TRANSITION ──────────────────────────────────────── -->
+<div class="phase-transition" id="phase-transition">
+  <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;">Prochaine phase</div>
+  <div class="transition-title"></div>
+  <div class="transition-desc"></div>
+  <div class="transition-score"></div>
+  <button class="btn btn-primary btn-lg btn-continue">Continuer</button>
+</div>
+
+<!-- ── RESULT SCREEN ─────────────────────────────────────────── -->
+<div class="result-screen" id="result-screen">
+  <div class="result-inner">
+    <h2 class="result-title">Test Terminé</h2>
+    <div style="font-size:0.85rem;color:var(--text-muted);text-align:center;">gridChallenge — Mémoire de Travail</div>
+
+    <div class="result-score-block">
+      <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:4px;">Score obtenu</div>
+      <div>
+        <span class="result-score-value">0</span>
+        <span class="result-score-max" style="font-size:1.2rem;color:var(--text-muted);"> / 0</span>
+      </div>
+      <div class="result-pct">0%</div>
+      <div class="result-band">—</div>
+      <div class="result-percentile" style="margin-top:8px;">—</div>
+    </div>
+
+    <div>
+      <div class="breakdown-label">Résultats par phase</div>
+      <div class="result-breakdown"></div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a href="index.html" class="btn btn-secondary">Retourner au tableau de bord</a>
+      <button class="btn btn-ghost" onclick="location.reload()">Recommencer</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/timer.js"></script>
+<script src="js/score.js"></script>
+<script src="js/grid.js"></script>
+
+</body>
+</html>

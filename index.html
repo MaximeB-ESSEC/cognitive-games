@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CognitivePro Assessment — Tableau de bord</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .overall-banner {
+      max-width: 1200px;
+      margin: 0 auto 0;
+      padding: 0 32px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .overall-stat {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .overall-stat-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .overall-stat-lbl {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .reset-bar {
+      max-width: 1200px;
+      margin: 8px auto 0;
+      padding: 0 32px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    @media (max-width: 640px) {
+      .overall-banner, .reset-bar { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="site-logo">Cognitive<span>Pro</span> Assessment</div>
+  <nav class="site-nav">
+    <a href="index.html">Tableau de bord</a>
+  </nav>
+</header>
+
+<main>
+  <section class="dashboard-hero">
+    <h1>Évaluation <span>Cognitive</span></h1>
+    <p>Plateforme d'évaluation des aptitudes cognitives pour les candidatures en finance et banque. Complétez les trois tests pour obtenir votre profil complet.</p>
+  </section>
+
+  <div class="overall-banner" id="overall-banner" style="display:none;">
+    <div class="overall-stat">
+      <div>
+        <div class="overall-stat-val" id="stat-completed">0 / 3</div>
+        <div class="overall-stat-lbl">Tests complétés</div>
+      </div>
+    </div>
+    <div class="overall-stat">
+      <div>
+        <div class="overall-stat-val" id="stat-avg">—</div>
+        <div class="overall-stat-lbl">Score moyen</div>
+      </div>
+    </div>
+    <div class="overall-stat">
+      <div>
+        <div class="overall-stat-val" id="stat-percentile">—</div>
+        <div class="overall-stat-lbl">Percentile moyen</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="reset-bar">
+    <button class="btn btn-ghost btn-sm" id="reset-all-btn" style="display:none;" onclick="resetAll()">
+      Réinitialiser tous les scores
+    </button>
+  </div>
+
+  <section class="dashboard-cards" id="cards-container">
+
+    <!-- Card 1: Grid Challenge -->
+    <div class="test-card" id="card-grid">
+      <div class="test-card-header">
+        <div class="test-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="test-card-subtitle">gridChallenge</div>
+          <div class="test-card-title">Mémoire de Travail</div>
+          <div class="test-card-duration">Durée estimée : ~12 minutes</div>
+        </div>
+        <span class="badge badge-pending" id="badge-grid">Non commencé</span>
+      </div>
+      <p class="test-card-desc">
+        Mémorisez et reproduisez des séquences visuelles de complexité croissante. Évalue la capacité à retenir et manipuler des informations en mémoire immédiate.
+      </p>
+      <div class="test-card-footer">
+        <span class="test-card-score" id="score-grid" style="display:none;"></span>
+        <a href="grid-challenge.html" class="btn btn-primary btn-sm" id="btn-grid">Commencer le test</a>
+      </div>
+    </div>
+
+    <!-- Card 2: Motion Challenge -->
+    <div class="test-card" id="card-motion">
+      <div class="test-card-header">
+        <div class="test-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 9l4-4 4 4"/><path d="M9 5v14"/><path d="M19 15l-4 4-4-4"/><path d="M15 19V5"/>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="test-card-subtitle">motionChallenge</div>
+          <div class="test-card-title">Capacité de planification complexe</div>
+          <div class="test-card-duration">Durée estimée : ~9 minutes</div>
+        </div>
+        <span class="badge badge-pending" id="badge-motion">Non commencé</span>
+      </div>
+      <p class="test-card-desc">
+        Planifiez des séquences de mouvements pour atteindre un objectif en un minimum d'étapes. Évalue la pensée stratégique et la résolution de problèmes.
+      </p>
+      <div class="test-card-footer">
+        <span class="test-card-score" id="score-motion" style="display:none;"></span>
+        <a href="motion-challenge.html" class="btn btn-primary btn-sm" id="btn-motion">Commencer le test</a>
+      </div>
+    </div>
+
+    <!-- Card 3: Language Challenge -->
+    <div class="test-card" id="card-language">
+      <div class="test-card-header">
+        <div class="test-card-icon">
+          <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+        </div>
+        <div style="flex:1;">
+          <div class="test-card-subtitle">Anglais (UE) — Français</div>
+          <div class="test-card-title">Compétences Linguistiques</div>
+          <div class="test-card-duration">Durée estimée : ~10 minutes</div>
+        </div>
+        <span class="badge badge-pending" id="badge-language">Non commencé</span>
+      </div>
+      <p class="test-card-desc">
+        Évaluez votre maîtrise de l'anglais : vocabulaire, compréhension, analogies et sens logique des phrases. Niveau professionnel business English.
+      </p>
+      <div class="test-card-footer">
+        <span class="test-card-score" id="score-language" style="display:none;"></span>
+        <a href="language-challenge.html" class="btn btn-primary btn-sm" id="btn-language">Commencer le test</a>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<footer class="site-footer">
+  CognitivePro Assessment &mdash; Plateforme d'évaluation cognitive &copy; 2025
+</footer>
+
+<script src="js/score.js"></script>
+<script>
+(function () {
+  const TESTS = [
+    { id: 'grid',     cardId: 'card-grid',     badgeId: 'badge-grid',
+      scoreId: 'score-grid',   btnId: 'btn-grid',   href: 'grid-challenge.html' },
+    { id: 'motion',   cardId: 'card-motion',   badgeId: 'badge-motion',
+      scoreId: 'score-motion', btnId: 'btn-motion', href: 'motion-challenge.html' },
+    { id: 'language', cardId: 'card-language', badgeId: 'badge-language',
+      scoreId: 'score-language', btnId: 'btn-language', href: 'language-challenge.html' },
+  ];
+
+  function render() {
+    let completedCount = 0;
+    let totalPct = 0;
+    let totalPercentile = 0;
+
+    TESTS.forEach(t => {
+      const score = ScoreManager.getScore(t.id);
+      const card  = document.getElementById(t.cardId);
+      const badge = document.getElementById(t.badgeId);
+      const scoreEl = document.getElementById(t.scoreId);
+      const btn = document.getElementById(t.btnId);
+
+      if (!score) {
+        badge.className = 'badge badge-pending';
+        badge.textContent = 'Non commencé';
+        scoreEl.style.display = 'none';
+        card.classList.remove('completed');
+        if (btn) btn.textContent = 'Commencer le test';
+        return;
+      }
+
+      completedCount++;
+      totalPct += (score.percentage || 0);
+      totalPercentile += (score.percentile || 0);
+
+      badge.className = 'badge badge-complete';
+      badge.textContent = 'Complété';
+      card.classList.add('completed');
+      scoreEl.style.display = 'inline';
+      scoreEl.textContent = `${score.percentage}% — ${score.band}`;
+      if (btn) btn.textContent = 'Recommencer';
+    });
+
+    const banner = document.getElementById('overall-banner');
+    const resetBtn = document.getElementById('reset-all-btn');
+
+    if (completedCount > 0) {
+      banner.style.display = 'flex';
+      resetBtn.style.display = 'inline-flex';
+      document.getElementById('stat-completed').textContent = `${completedCount} / 3`;
+      document.getElementById('stat-avg').textContent =
+        Math.round(totalPct / completedCount) + '%';
+      document.getElementById('stat-percentile').textContent =
+        'Top ' + Math.round(100 - totalPercentile / completedCount) + '%';
+    } else {
+      banner.style.display = 'none';
+      resetBtn.style.display = 'none';
+    }
+  }
+
+  window.resetAll = function () {
+    if (confirm('Réinitialiser tous les scores ? Cette action est irréversible.')) {
+      ScoreManager.clearAll();
+      render();
+    }
+  };
+
+  render();
+})();
+</script>
+
+</body>
+</html>

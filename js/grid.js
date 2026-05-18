@@ -178,8 +178,11 @@
     document.getElementById('arithmetic-question').textContent = task.q;
     if (arithmeticInput) {
       arithmeticInput.value = '';
+      arithmeticInput.disabled = false;
       arithmeticInput.focus();
     }
+    const fb = document.getElementById('arithmetic-feedback');
+    if (fb) fb.textContent = '';
   }
 
   function hideArithmetic() {
@@ -190,8 +193,8 @@
     if (!arithmeticInput) return;
     const val = parseInt(arithmeticInput.value, 10);
     state.arithmeticCorrect = (val === state.arithmeticAnswer);
-    arithmeticEl.querySelector('.arithmetic-feedback').textContent =
-      state.arithmeticCorrect ? 'Correct !' : `Incorrect (${state.arithmeticAnswer})`;
+    const fb = document.getElementById('arithmetic-feedback');
+    if (fb) fb.textContent = state.arithmeticCorrect ? 'Correct !' : `Incorrect (${state.arithmeticAnswer})`;
     arithmeticInput.disabled = true;
   }
 
@@ -245,6 +248,7 @@
     state.arithmeticCorrect = false;
 
     updateUI();
+    buildSeqIndicator(seqLen);
     setStatusMsg('Mémorisez la séquence...', 'info');
     disableGrid(true);
 
@@ -254,6 +258,27 @@
       setStatusMsg(`Reproduisez la séquence (${state.sequence.length} cases)`, 'prompt');
       if (phase.dualTask) showArithmetic();
     });
+  }
+
+  function buildSeqIndicator(length) {
+    const el = document.getElementById('seq-indicator');
+    if (!el) return;
+    el.innerHTML = '';
+    for (let i = 0; i < length; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'seq-dot dot-pending';
+      dot.dataset.pos = i;
+      el.appendChild(dot);
+    }
+  }
+
+  function updateSeqIndicator(pos, type) {
+    const el = document.getElementById('seq-indicator');
+    if (!el) return;
+    const dot = el.querySelector(`[data-pos="${pos}"]`);
+    if (dot) {
+      dot.className = 'seq-dot dot-' + type;
+    }
   }
 
   function showSequence() {
@@ -282,8 +307,10 @@
 
     if (index === expected) {
       flashCell(index, 'cell-correct', 400);
+      updateSeqIndicator(pos, 'correct');
     } else {
       flashCell(index, 'cell-wrong', 600);
+      updateSeqIndicator(pos, 'wrong');
       // Wrong — show correct sequence then move on
       endRound(false);
       return;
